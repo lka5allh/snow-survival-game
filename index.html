@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10283a">
+<title>النجاة في الثلوج 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b8d4e1;color:#f4fbff;font-family:system-ui,-apple-system,Tahoma,sans-serif;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#092238d9;border:1px solid #d7f0ff55;border-radius:13px;padding:8px 10px;box-shadow:0 5px 20px #06152255;font-size:11px}
+.stats{width:min(54vw,270px);display:grid;grid-template-columns:repeat(2,1fr);gap:6px 9px}.stat{display:flex;align-items:center;gap:5px}.bar{height:7px;background:#ffffff30;border-radius:9px;overflow:hidden;flex:1}.fill{height:100%;width:100%;background:#78d8a4}
+#bag{line-height:1.8;min-width:110px}#hint{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#092238df;border:1px solid #d7f0ff55;border-radius:12px;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#stick{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:16px;width:124px;height:124px;border-radius:50%;border:2px solid #ffffffa0;background:radial-gradient(circle,#dceaf333,#071b2b99);touch-action:none;z-index:9}
+#nub{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#e9f8ffcc;border:2px solid white;box-shadow:0 3px 12px #0006}
+#buttons{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:12px;display:grid;grid-template-columns:repeat(3,minmax(54px,62px));gap:7px;z-index:8}
+button{border:1px solid #ffffff99;border-radius:14px;background:linear-gradient(160deg,#304b5dF2,#101f2beF);color:white;font-weight:800;font-size:11px;height:51px;min-width:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #0007}
+button:active{transform:scale(.95);background:#27658b}
+#look{position:fixed;right:0;top:18%;width:52%;height:55%;touch-action:none;z-index:2}
+#start{position:fixed;inset:0;background:#061a2bd9;display:grid;place-items:center;padding:22px}
+.dialog{max-width:420px;background:#102f48;border:1px solid #bfe5f555;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 70px #0008}
+h1{margin:0 0 10px;font-size:30px}.sub{font-size:13px;line-height:1.9;color:#c5dce9}
+#go{width:100%;height:50px;background:#e8f6ff;color:#15354c;font-size:16px;margin-top:15px}
+#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#092238e8;border-radius:12px;padding:9px 14px;font-size:12px;opacity:0;pointer-events:none}
+@media(max-width:390px){#stick{width:112px;height:112px}#nub{left:29px;top:29px}#buttons{grid-template-columns:repeat(2,56px)}button{height:52px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud"><div class="panel stats">
+<div class="stat">❤️ <div class="bar"><div id="hp" class="fill" style="background:#ef7378"></div></div></div>
+<div class="stat">🔥 <div class="bar"><div id="warm" class="fill" style="background:#ffb65f"></div></div></div>
+<div class="stat">🍖 <div class="bar"><div id="foodbar" class="fill" style="background:#91d58c"></div></div></div>
+<div class="stat">💧 <div class="bar"><div id="waterbar" class="fill" style="background:#69c9f0"></div></div></div>
+<div id="day">اليوم 1</div><div id="clock">نهار</div></div>
+<div class="panel" id="bag">🪵 حطب: 0<br>🪨 حجر: 0<br>🍎 طعام: 0<br>🪓 فأس: لا<br>🏚️ مأوى: لا<br>🐺 ذئاب: 5</div></div>
+<div id="hint"></div><div id="look"></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="buttons"><button id="collect">جمع</button><button id="sprint">ركض</button><button id="attack">ضرب</button><button id="camp">نار</button><button id="build">مأوى</button><button id="craft">صناعة</button><button id="eat">أكل</button><button id="drink">ماء</button><button id="use">فأس</button></div>
+<div id="toast"></div>
+<div id="start"><div class="dialog"><h1>❄️ النجاة في الثلوج 3D</h1><div class="sub">منظور شخص ثالث وبقاء بالثلوج. عصا اليسار للحركة، اسحب يمين الشاشة لتدوير الكاميرا. اجمع الموارد، اصنع فأساً، ابنِ مأوى، واجمع الطعام.<br><br>هذه نسخة تطوير أولية وليست تحديثاً منشوراً على موقعك بعد.</div><button id="go">ابدأ النجاة</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eafba);scene.fog=new THREE.FogExp2(0xaabac4,.009);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
+scene.add(new THREE.HemisphereLight(0xeaf8ff,0x536c79,2.0));
+const sun=new THREE.DirectionalLight(0xfff3df,2.4);sun.position.set(-25,55,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-.00025;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const snow=mat(0xe8f2f4),darkSnow=mat(0xc5dce4),pine=mat(0x315e5b),trunk=mat(0x674a37),rockMat=mat(0x7f929a),jacket=mat(0x245d87),pants=mat(0x263b4e),skin=mat(0xc99778),wolfMat=mat(0x667783);
+// Subtle procedural snow grain and wind-ripple texture.
+const texCanvas=document.createElement('canvas');texCanvas.width=256;texCanvas.height=256;
+const tx=texCanvas.getContext('2d');tx.fillStyle='#e4edf0';tx.fillRect(0,0,256,256);
+for(let i=0;i<5200;i++){const v=190+Math.random()*60;tx.fillStyle=`rgba(${v},${v+3},${v+5},${Math.random()*.20})`;tx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*2)}
+const snowTex=new THREE.CanvasTexture(texCanvas);snowTex.wrapS=snowTex.wrapT=THREE.RepeatWrapping;snowTex.repeat.set(18,18);
+snow.map=snowTex;snow.roughness=.98;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220,48,48),snow);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+const group=new THREE.Group();scene.add(group);
+function tree(x,z,s=1){const g=new THREE.Group();let t=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.27*s,2.2*s,6),trunk);t.position.y=1.1*s;t.castShadow=true;t.receiveShadow=true;g.add(t);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry((1.5-i*.25)*s,2.5*s,7),pine);c.position.y=(2+i*.95)*s;c.castShadow=true;c.receiveShadow=true;g.add(c);let cap=new THREE.Mesh(new THREE.ConeGeometry((1.32-i*.23)*s,.55*s,7),snow);cap.position.y=(2.85+i*.95)*s;cap.castShadow=true;g.add(cap)}g.position.set(x,0,z);group.add(g)}
+for(let i=0;i<100;i++){let x=(Math.random()-.5)*170,z=(Math.random()-.5)*170;if(Math.hypot(x,z)>10)tree(x,z,.7+Math.random()*.7)}
+for(let i=0;i<65;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.75,0),i%3?rockMat:darkSnow);rock.position.set((Math.random()-.5)*150,.3,(Math.random()-.5)*150);rock.scale.y=.55;group.add(rock)}
+
+// Timber cabins with snow-loaded roofs, doors and warm windows.
+const cabins=[];
+function cabin(x,z){
+ const g=new THREE.Group(),woodMat=mat(0x594638),roofMat=mat(0x303d45),windowMat=new THREE.MeshStandardMaterial({color:0xffc978,emissive:0xff9a35,emissiveIntensity:.45});
+ const walls=new THREE.Mesh(new THREE.BoxGeometry(6,3.1,5),woodMat);walls.position.y=1.55;g.add(walls);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(4.4,2.2,4),roofMat);roof.rotation.y=Math.PI/4;roof.position.y=4.05;roof.scale.set(1.05,.65,.85);g.add(roof);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.05,2.15,.12),trunk);door.position.set(0,1.08,2.56);g.add(door);
+ for(const sx of [-1.85,1.85]){const w=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.1),windowMat);w.position.set(sx,2,2.56);g.add(w)}
+ g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);cabins.push(g);
+}
+cabin(-28,-22);cabin(34,26);cabin(-48,42);
+
+// distant mountain ring
+for(let i=0;i<18;i++){let m=new THREE.Mesh(new THREE.ConeGeometry(9+Math.random()*8,18+Math.random()*20,5),darkSnow);let a=i/18*Math.PI*2;m.position.set(Math.cos(a)*92,8,Math.sin(a)*92);scene.add(m)}
+// Player: stylized complete third-person survivor
+const player=new THREE.Group();scene.add(player);player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,7),jacket);torso.position.y=1.45;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),skin);head.position.y=2.35;player.add(head);
+const hood=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),mat(0x263c4b));hood.position.set(0,2.42,-.08);player.add(hood);
+const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,3,6),pants),leg2=leg1.clone();leg1.position.set(-.23,.48,0);leg2.position.set(.23,.48,0);player.add(leg1,leg2);
+const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,3,6),jacket),arm2=arm1.clone();arm1.position.set(-.57,1.5,0);arm2.position.set(.57,1.5,0);arm1.rotation.z=-.2;arm2.rotation.z=.2;player.add(arm1,arm2);
+player.position.set(0,0,0);
+const fireMat=new THREE.MeshStandardMaterial({color:0xff8a32,emissive:0xff5b12,emissiveIntensity:2});
+let fire=null,shelter=null,hasAxe=false,wood=0,stone=0,food=0,hp=100,warm=100,hunger=100,water=100,elapsed=0,playing=false,day=1;
+const resources=[];
+function resource(type,x,z){let mesh;if(type==='wood'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.1,6),trunk);mesh.rotation.z=Math.PI/2;mesh.position.y=.16}else if(type==='food'){mesh=new THREE.Mesh(new THREE.SphereGeometry(.28,8,7),mat(0xc94e4e));mesh.position.y=.28}else{mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.32),rockMat);mesh.position.y=.25}mesh.position.x=x;mesh.position.z=z;mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);resources.push({type,mesh})}
+for(let i=0;i<50;i++){let a=Math.random()*Math.PI*2,r=8+Math.random()*65;resource(i%3===0?'food':i%3===1?'wood':'stone',Math.cos(a)*r,Math.sin(a)*r)}
+const wolves=[];
+function wolf(x,z){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(1.15,.62,.58),wolfMat);body.position.y=.62;g.add(body);let h=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.48),wolfMat);h.position.set(0,.82,.48);g.add(h);for(let s of [-1,1]){let e=new THREE.Mesh(new THREE.ConeGeometry(.13,.32,4),wolfMat);e.position.set(s*.14,1.15,.48);g.add(e)}g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);wolves.push({g,hp:50,cd:0,alive:true})}
+for(let i=0;i<5;i++){let a=Math.random()*6.28,r=22+Math.random()*42;wolf(Math.cos(a)*r,Math.sin(a)*r)}
+let move={x:0,y:0},yaw=0,camDrag=false,lastX=0,lastY=0,sprinting=false,stickPointer=null,lookPointer=null;
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)stickMove(e)});
+function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}move.x=dx/max;move.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+function stopStick(e){if(e&&stickPointer!==null&&e.pointerId!==stickPointer)return;stickPointer=null;move.x=move.y=0;nub.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);stick.addEventListener('lostpointercapture',stopStick);
+const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{e.preventDefault();camDrag=true;lookPointer=e.pointerId;lastX=e.clientX;look.setPointerCapture(e.pointerId)});
+look.addEventListener('pointermove',e=>{if(camDrag&&e.pointerId===lookPointer){yaw-=(e.clientX-lastX)*.009;lastX=e.clientX}});
+function stopLook(e){if(e&&lookPointer!==null&&e.pointerId!==lookPointer)return;camDrag=false;lookPointer=null}
+look.addEventListener('pointerup',stopLook);look.addEventListener('pointercancel',stopLook);look.addEventListener('lostpointercapture',stopLook);
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800)}
+function hud(){for(let [id,v] of [['hp',hp],['warm',warm],['foodbar',hunger],['waterbar',water]])document.getElementById(id).style.width=Math.max(0,v)+'%';document.querySelector('#bag').innerHTML=`🪵 حطب: ${wood}<br>🪨 حجر: ${stone}<br>🍎 طعام: ${food}<br>🪓 فأس: ${hasAxe?'نعم':'لا'}<br>🏚️ مأوى: ${shelter?'نعم':'لا'}<br>🐺 ذئاب: ${wolves.filter(w=>w.alive).length}`;document.querySelector('#day').textContent='اليوم '+day;document.querySelector('#clock').textContent=(elapsed%100)>58?'ليل':'نهار'}
+function collect(){let nearest=null,dist=3.4;for(let r of resources){if(!r.mesh.visible)continue;let d=player.position.distanceTo(r.mesh.position);if(d<dist){dist=d;nearest=r}}if(nearest){nearest.mesh.visible=false;if(nearest.type==='wood')wood++;else if(nearest.type==='food')food++;else stone++;toast('تم جمع المورد');hud()}else toast('اقترب من مورد حتى تجمعه')}
+function makeFire(){if(fire){toast('النار مشتعلة بالفعل');return}if(wood<3){toast('تحتاج 3 حطب لإشعال النار');return}wood-=3;fire=new THREE.Group();let base=new THREE.Mesh(new THREE.CylinderGeometry(.65,.75,.18,8),trunk);base.position.y=.12;fire.add(base);let flame=new THREE.Mesh(new THREE.ConeGeometry(.38,1.15,7),fireMat);flame.position.y=.75;fire.add(flame);fire.position.copy(player.position);scene.add(fire);toast('أشعلت نار المخيم');hud()}
+
+function buildShelter(){
+ if(shelter){toast('المأوى مبني بالفعل');return}
+ if(wood<8||stone<4){toast('تحتاج 8 حطب و4 حجر لبناء مأوى');return}
+ wood-=8;stone-=4;shelter=new THREE.Group();
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.5,3.2),mat(0x62503f));wall.position.y=1.25;shelter.add(wall);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.5,4),mat(0x47545c));roof.position.y=3;roof.rotation.y=Math.PI/4;shelter.add(roof);
+ shelter.position.copy(player.position);shelter.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(shelter);toast('بنيت مأوى يحميك من البرد');hud();
+}
+function craft(){if(hasAxe){toast('الفأس جاهز عندك');return}if(wood<3||stone<5){toast('صناعة الفأس تحتاج 3 حطب و5 حجر');return}wood-=3;stone-=5;hasAxe=true;toast('صنعت فأساً — الهجوم صار أقوى');hud()}
+function eat(){if(food<1){toast('ما عندك طعام');return}food--;hunger=Math.min(100,hunger+35);hp=Math.min(100,hp+5);toast('أكلت واستعدت بعض الطاقة');hud()}
+function drink(){water=Math.min(100,water+28);toast('شربت من الثلج الذائب — لا تنسَ البحث عن مصدر ماء');hud()}
+function useTool(){if(!hasAxe){toast('اصنع فأساً أولاً');return}let nearest=null,dist=4.5;for(const r of resources){if(r.type!=='wood'||!r.mesh.visible)continue;const d=player.position.distanceTo(r.mesh.position);if(d<dist){dist=d;nearest=r}}if(nearest){nearest.mesh.visible=false;wood+=3;toast('قطعت خشباً بالفأس +3');hud()}else toast('اقترب من جذع خشب حتى تقطعه')}
+
+let attackCd=0;
+function attack(){if(attackCd>0)return;attackCd=.55;let target=null,best=3.5;for(let w of wolves){if(!w.alive)continue;let d=player.position.distanceTo(w.g.position);if(d<best){best=d;target=w}}if(!target){toast('لا يوجد ذئب قريب');return}target.hp-=hasAxe?48:22;target.g.position.add(new THREE.Vector3(0,0,1.2));if(target.hp<=0){target.alive=false;target.g.visible=false;food+=1;toast('هزمت الذئب وجمعت لحماً')}else toast('أصبت الذئب!');hud()}
+document.querySelector('#collect').addEventListener('click',collect);document.querySelector('#attack').addEventListener('click',attack);document.querySelector('#camp').addEventListener('click',makeFire);document.querySelector('#build').addEventListener('click',buildShelter);document.querySelector('#craft').addEventListener('click',craft);document.querySelector('#eat').addEventListener('click',eat);document.querySelector('#drink').addEventListener('click',drink);document.querySelector('#use').addEventListener('click',useTool);const sprintBtn=document.querySelector('#sprint');sprintBtn.addEventListener('pointerdown',e=>{e.preventDefault();sprinting=true;sprintBtn.setPointerCapture(e.pointerId)});const stopSprint=()=>sprinting=false;sprintBtn.addEventListener('pointerup',stopSprint);sprintBtn.addEventListener('pointercancel',stopSprint);sprintBtn.addEventListener('lostpointercapture',stopSprint);
+document.querySelector('#go').onclick=()=>{document.querySelector('#start').style.display='none';playing=true};
+// Falling snow particles add depth and visibility cues.
+const flakesGeo=new THREE.BufferGeometry(),flakeCount=700,flakePos=new Float32Array(flakeCount*3);
+for(let i=0;i<flakeCount;i++){flakePos[i*3]=(Math.random()-.5)*90;flakePos[i*3+1]=Math.random()*28+2;flakePos[i*3+2]=(Math.random()-.5)*90}
+flakesGeo.setAttribute('position',new THREE.BufferAttribute(flakePos,3));
+const flakes=new THREE.Points(flakesGeo,new THREE.PointsMaterial({color:0xffffff,size:.095,transparent:true,opacity:.75,depthWrite:false}));scene.add(flakes);
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(playing){elapsed+=dt;day=Math.floor(elapsed/100)+1;hunger=Math.max(0,hunger-.035*dt*10);water=Math.max(0,water-.055*dt*10);if((fire&&player.position.distanceTo(fire.position)<8)||(shelter&&player.position.distanceTo(shelter.position)<7))warm=Math.min(100,warm+13*dt);else warm=Math.max(0,warm-(elapsed%100>58?.65:.22)*dt*10);if(hunger===0||water===0||warm===0)hp=Math.max(0,hp-.9*dt);if(hp<=0){playing=false;toast('انتهت الرحلة — حدّث الصفحة للمحاولة مجدداً')}if(elapsed>0&&Math.floor(elapsed/100)+1!==day)day=Math.floor(elapsed/100)+1;
+let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(dir.length()>1)dir.normalize();let speed=sprinting?8.5:4.5;player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);if(dir.lengthSq()>.01)player.rotation.y=Math.atan2(dir.x,dir.z);
+for(let w of wolves){if(!w.alive)continue;let d=w.g.position.distanceTo(player.position);if(d<19){let v=player.position.clone().sub(w.g.position).setY(0).normalize();w.g.position.addScaledVector(v,2.4*dt);w.g.lookAt(player.position);if(d<1.6&&w.cd<=0){hp=Math.max(0,hp-9);w.cd=1.2;toast('الذئب هاجمك!')}}else{w.g.rotation.y+=Math.sin(elapsed+w.g.position.x)*dt*.15}w.cd=Math.max(0,w.cd-dt)}
+if(fire){fire.children[1].scale.y=1+Math.sin(elapsed*8)*.12}
+let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*9,6.2,player.position.z+Math.cos(yaw)*9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.3,player.position.z);
+hud()}
+const fp=flakes.geometry.attributes.position;for(let i=0;i<flakeCount;i++){fp.array[i*3+1]-=dt*(1.8+(i%7)*.22);fp.array[i*3]-=dt*.28;if(fp.array[i*3+1]<0){fp.array[i*3+1]=28;fp.array[i*3]=(Math.random()-.5)*90;fp.array[i*3+2]=(Math.random()-.5)*90}}fp.needsUpdate=true;
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+</script>
+</body></html>
