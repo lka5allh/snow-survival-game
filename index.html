@@ -4,350 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#10283a">
-<title>النجاة في الثلوج 3D | Snow Survival</title>
+<title>النجاة في الثلوج 3D</title>
 <style>
-:root{--panel:rgba(9,25,39,.88);--line:rgba(197,230,247,.22);--ice:#eaf7ff;--gold:#ffc66d}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10283a;color:var(--ice);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;touch-action:none}
-#world3d{position:fixed;inset:0;width:100%;height:100%;display:block;background:#a9c9dc}#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:transparent;pointer-events:none}
-#hud{position:fixed;top:env(safe-area-inset-top,8px);left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 11px;box-shadow:0 8px 25px #07152255;backdrop-filter:blur(7px)}
-.stats{width:min(53vw,330px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
-.stat{font-size:11px;display:grid;grid-template-columns:42px 1fr;align-items:center;gap:5px}
-.track{height:8px;border-radius:20px;background:#ffffff24;overflow:hidden}
-.fill{height:100%;width:100%;border-radius:20px;transition:width .15s}
-.inventory{font-size:12px;line-height:1.8;min-width:112px}
-#day{font-weight:800;color:var(--gold);font-size:13px}
-#hint{position:fixed;top:100px;left:50%;transform:translateX(-50%);max-width:88vw;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12px;pointer-events:none;opacity:0;transition:opacity .2s}
-#controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;direction:ltr;justify-content:space-between;align-items:flex-end;padding:0 16px;gap:10px;pointer-events:none;z-index:4}
-#stick{width:142px;height:142px;flex:0 0 142px;border-radius:50%;background:radial-gradient(circle,#cceeff22 0 36%,#0b223b99 38% 100%);border:2px solid #dff5ff88;position:relative;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 0 8px #ffffff0b,0 6px 22px #0007}
-#nub{position:absolute;width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#f4fcffed,#8db8d5bb);border:2px solid #fff;left:40px;top:40px;box-shadow:0 4px 14px #07152299}
-.actions{display:grid;grid-template-columns:repeat(2,62px);gap:8px;pointer-events:auto;direction:rtl}
-.action{height:58px;border-radius:50%;border:1px solid #d8f1ff88;background:linear-gradient(145deg,#24516dcc,#071c30e8);color:white;font-weight:800;font-size:11px;box-shadow:0 5px 16px #07152288,inset 0 1px 1px #ffffff44;touch-action:none;backdrop-filter:blur(6px)}
-.action:active,.action.active{transform:scale(.94);background:linear-gradient(145deg,#3e88b8,#16405f)}
-#lookZone{position:fixed;right:0;top:22%;width:48vw;height:42vh;z-index:2;touch-action:none;pointer-events:auto;background:linear-gradient(90deg,transparent,#ffffff03)}
-#controls .actions{position:relative;z-index:4}
-#panels{position:fixed;inset:0;z-index:8;background:#04111dcc;display:none;align-items:center;justify-content:center;padding:14px}
-.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:#102b40;border:1px solid #a9d5ed66;border-radius:20px;padding:17px;box-shadow:0 20px 70px #0009}
-.modal h2{margin:0 0 10px;font-size:21px}
-#panelBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.upgrade,.buildopt{background:#173c55;border:1px solid #8bbbd344;color:#f2f9ff;border-radius:12px;padding:11px;text-align:right;font:inherit;font-size:12px;line-height:1.6}
-.upgrade:disabled,.buildopt:disabled{opacity:.42}
-.close{background:#e8f5fc;color:#17334a;border:0;border-radius:11px;padding:10px 18px;font-weight:800;width:100%;margin-top:12px}
-#controls{gap:8px}
-@media(max-width:390px){#stick{width:122px;height:122px;flex-basis:122px}#nub{width:50px;height:50px;left:34px;top:34px}.actions{grid-template-columns:repeat(2,54px);gap:6px}.action{height:52px;font-size:10px}}
-#overlay{position:fixed;inset:0;background:#061525c9;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-.dialog{width:min(440px,100%);background:#102b40;border:1px solid #a9d5ed55;border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px #0008}
-h1{font-size:clamp(25px,6vw,38px);margin:0 0 7px;color:#f1faff}
-.sub{color:#b7d1e2;font-size:13px;line-height:1.8}
-.primary{border:0;border-radius:14px;background:#e9f5fc;color:#17334a;font-weight:900;font-size:16px;padding:13px 24px;margin-top:15px;width:100%}
-#help{font-size:12px;color:#b9d2e2;line-height:1.9;margin-top:12px}
-#cameraBtn{position:fixed;right:10px;top:48%;z-index:4;border:1px solid var(--line);background:var(--panel);color:white;border-radius:13px;padding:10px 12px;font-size:12px;font-weight:800;backdrop-filter:blur(7px)}
-#sound{position:fixed;right:10px;bottom:10px;z-index:3;border:1px solid var(--line);background:var(--panel);color:white;border-radius:10px;padding:7px 10px;font-size:11px}
-@media(orientation:landscape){.stats{width:300px}.inventory{min-width:130px}#controls{padding:0 24px}#stick{width:112px;height:112px;flex-basis:112px}#nub{left:30px;top:30px}.actions{grid-template-columns:repeat(3,56px)}.action{height:54px}}
-@media(max-width:390px){.panel{padding:7px 8px}.stat{font-size:10px;grid-template-columns:36px 1fr}.inventory{font-size:11px}.stats{width:55vw}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b8d4e1;color:#f4fbff;font-family:system-ui,-apple-system,Tahoma,sans-serif;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#092238d9;border:1px solid #d7f0ff55;border-radius:13px;padding:8px 10px;box-shadow:0 5px 20px #06152255;font-size:11px}
+.stats{width:min(54vw,270px);display:grid;grid-template-columns:repeat(2,1fr);gap:6px 9px}.stat{display:flex;align-items:center;gap:5px}.bar{height:7px;background:#ffffff30;border-radius:9px;overflow:hidden;flex:1}.fill{height:100%;width:100%;background:#78d8a4}
+#bag{line-height:1.8;min-width:110px}#hint{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#092238df;border:1px solid #d7f0ff55;border-radius:12px;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#stick{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:20px;width:128px;height:128px;border-radius:50%;border:2px solid #ffffff80;background:#09223855;touch-action:none}
+#nub{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#e9f8ffcc;border:2px solid white;box-shadow:0 3px 12px #0006}
+#buttons{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:15px;display:grid;grid-template-columns:repeat(2,62px);gap:8px}
+button{border:1px solid #ffffff80;border-radius:15px;background:#092b46df;color:white;font-weight:800;font-size:12px;height:57px;touch-action:none}
+button:active{transform:scale(.95);background:#27658b}
+#look{position:fixed;right:0;top:25%;width:48%;height:42%;touch-action:none}
+#start{position:fixed;inset:0;background:#061a2bd9;display:grid;place-items:center;padding:22px}
+.dialog{max-width:420px;background:#102f48;border:1px solid #bfe5f555;border-radius:22px;padding:22px;text-align:center;box-shadow:0 20px 70px #0008}
+h1{margin:0 0 10px;font-size:30px}.sub{font-size:13px;line-height:1.9;color:#c5dce9}
+#go{width:100%;height:50px;background:#e8f6ff;color:#15354c;font-size:16px;margin-top:15px}
+#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#092238e8;border-radius:12px;padding:9px 14px;font-size:12px;opacity:0;pointer-events:none}
+@media(max-width:390px){#stick{width:112px;height:112px}#nub{left:29px;top:29px}#buttons{grid-template-columns:repeat(2,56px)}button{height:52px}}
 </style>
-
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="النجاة في الثلوج 3D">
-
 </head>
 <body>
-<canvas id="world3d"></canvas><canvas id="game"></canvas>
-<div id="hud">
-  <div class="panel stats">
-    <div class="stat"><b>الصحة</b><div class="track"><div class="fill" id="health" style="background:#ed6c70"></div></div></div>
-    <div class="stat"><b>الدفء</b><div class="track"><div class="fill" id="warmth" style="background:#ffb45c"></div></div></div>
-    <div class="stat"><b>الجوع</b><div class="track"><div class="fill" id="hunger" style="background:#91ce83"></div></div></div>
-    <div class="stat"><b>العطش</b><div class="track"><div class="fill" id="thirst" style="background:#67c9ef"></div></div></div>
-    <div id="day">اليوم 1 / 5</div><div id="energyText">الطاقة 100%</div>
-  </div>
-  <div class="panel inventory" id="inventory">🪵 حطب: 0<br>🍎 طعام: 0<br>💧 ماء: 0<br>🔥 النار: مطفأة</div>
-</div>
-<div id="hint"></div>
-<div id="lookZone" aria-label="اسحب هنا لتوجيه النظر"></div>
-<div id="controls">
-  <div id="stick"><div id="nub"></div></div>
-  <div class="actions">
-    <button class="action" id="sprintBtn">🏃‍♂️<br>ركض</button>
-    <button class="action" id="crouchBtn">▣<br>تخفّي</button>
-    <button class="action" id="attackBtn">⚔️<br>هجوم</button>
-    <button class="action" id="use">✋<br>تفاعل</button>
-    <button class="action" id="rest">🔥<br>راحة</button>
-    <button class="action" id="skillBtn">⭐<br>مهارات</button>
-    <button class="action" id="buildBtn">🏕️<br>بناء</button>
-  </div>
-</div>
-<button id="cameraBtn">🎥 منظور</button><button id="sound">ملء الشاشة</button>
-<div id="panels"><div class="modal"><h2 id="panelTitle">شجرة المهارات</h2><div id="panelBody"></div><button class="close" id="closePanel">إغلاق</button></div></div>
-<div id="overlay">
-  <div class="dialog">
-    <h1 id="title">❄️ النجاة في الثلوج 3D</h1>
-    <div class="sub" id="intro">أنت عالق في البرية المتجمدة. اجمع الحطب والطعام والماء، وأشعل النار لتحافظ على دفئك حتى تنجو خمسة أيام.</div>
-    <button class="primary" id="start">ابدأ النجاة</button>
-    <div id="help">منظور ثلاثي الأبعاد خلف الشخصية: عصا اليسار للحركة واسحب يمين الشاشة لتدوير الكاميرا والتصويب.<br>زر الركض يستهلك الطاقة، والتخفّي يقلل سرعة الحركة واكتشاف الحيوانات لك.<br>استخدم التفاعل للجمع، والمهارات والبناء للتطوير.</div>
-  </div>
-</div>
-<script>
-(()=>{
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const worldCanvas=document.getElementById('world3d');const gl=worldCanvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)document.body.classList.add('no3d');
-const $=id=>document.getElementById(id);
-let W=innerWidth,H=innerHeight,dpr=1,playing=false,last=0,elapsed=0,day=1;
-const world={w:3200,h:2600};
-const player={x:1600,y:1300,r:14,hp:100,warm:100,hunger:100,thirst:100,energy:100,wood:0,food:0,water:0,speed:205,facing:-Math.PI/2,crouch:false};
-let sprinting=false,aiming=false,cameraYaw=-Math.PI/2,cameraMode='third';
-let items=[],trees=[],snow=[],buildings=[],animals=[],fire={x:1015,y:770,on:false,fuel:0},night=false,msg='',msgTime=0,ended=false;
-let weapon='none',medkits=0,attackCooldown=0,kills=0;
-let xp=0,skillPoints=0,skills={forage:0,warmth:0,health:0,craft:0},tech=1;
-let particles=[],camera={x:0,y:0},worldTime=0,walkPhase=0,wind=0;
-const terrainMarks=[];
-const input={x:0,y:0};
-function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';worldCanvas.width=Math.round(W*dpr);worldCanvas.height=Math.round(H*dpr);worldCanvas.style.width=W+'px';worldCanvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);if(gl)gl.viewport(0,0,worldCanvas.width,worldCanvas.height)}
-addEventListener('resize',resize);resize();
-function rand(a,b){return a+Math.random()*(b-a)}
-function reset(){
- player.x=1600;player.y=1300;player.facing=-Math.PI/2;cameraYaw=-Math.PI/2;player.crouch=false;sprinting=false;aiming=false;player.hp=player.warm=player.hunger=player.thirst=player.energy=100;
- player.wood=player.food=player.water=0;player.stone=0;player.fiber=0;player.ore=0;elapsed=0;day=1;night=false;ended=false;xp=0;skillPoints=0;tech=1;skills={forage:0,warmth:0,health:0,craft:0};buildings=[];
- animals=[];weapon='none';medkits=0;attackCooldown=0;kills=0;
- fire={x:1015,y:770,on:false,fuel:0};items=[];trees=[];snow=[];
- for(let i=0;i<260;i++){let x=rand(55,world.w-55),y=rand(55,world.h-55);let r=Math.random();items.push({x,y,type:r<.34?'wood':r<.52?'food':r<.68?'water':r<.82?'stone':r<.94?'fiber':'ore',taken:false})}
- for(let i=0;i<76;i++)trees.push({x:rand(45,world.w-45),y:rand(45,world.h-45),s:rand(.7,1.3)});
- for(let i=0;i<22;i++)animals.push({x:rand(120,world.w-120),y:rand(120,world.h-120),type:i<7?'wolf':'bear',hp:i<7?45:100,dir:rand(0,Math.PI*2),speed:i<7?74:48,alert:false,cooldown:rand(0,2),alive:true});
- for(let i=0;i<260;i++)snow.push({x:rand(0,W),y:rand(0,H),r:rand(.6,2.3),v:rand(25,105),a:rand(.25,.9),drift:rand(-18,18)});
- particles=[];camera.x=player.x-W/2;camera.y=player.y-H/2;worldTime=0;walkPhase=0;
- terrainMarks.length=0;
- for(let i=0;i<340;i++)terrainMarks.push({x:rand(0,world.w),y:rand(0,world.h),r:rand(3,22),a:rand(.025,.11),kind:Math.random()});
- say('عالم ثلاثي الأبعاد بزاوية كاميرا خلف الشخصية. اجمع الموارد، راقب آثار الحيوانات، وابنِ ملجأ قبل الليل.');
- updateHud();
-}
-function say(t){msg=t;msgTime=3}
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function interact(){
- if(ended)return;
- if(player.hp<62&&medkits>0){heal();return;}
- let nearest=null,nd=47;
- for(const it of items){if(it.taken)continue;let d=dist(player,it);if(d<nd){nd=d;nearest=it}}
- if(nearest){nearest.taken=true;if(nearest.type==='wood'){player.wood++;say('جمعت قطعة حطب.')}else if(nearest.type==='food'){player.food++;say('وجدت طعاماً.')}else if(nearest.type==='water'){player.water++;say('جمعت ماءً.')}else if(nearest.type==='stone'){player.stone++;say('جمعت حجراً.')}else if(nearest.type==='fiber'){player.fiber++;say('جمعت أليافاً نباتية.')}else{player.ore++;say('جمعت خاماً معدنياً.')}
- xp+=5+skills.forage*2;if(xp>=100){xp-=100;skillPoints++;say('ارتقيت بمستواك! حصلت على نقطة مهارة.')} updateHud();return}
- if(dist(player,fire)<135){
-  if(!fire.on&&player.wood>=3){player.wood-=3;fire.on=true;fire.fuel=55;say('أشعلت النار! اقترب منها لتدفأ.')}
-  else if(fire.on&&player.wood>0){player.wood--;fire.fuel+=40;say('أضفت حطباً إلى النار.')}
-  else say(fire.on?'النار مشتعلة بالفعل.':'تحتاج إلى 3 قطع حطب لإشعال النار.');
- }else if(player.food>0&&player.hunger<88){player.food--;player.hunger=Math.min(100,player.hunger+35);say('تناولت الطعام واستعدت بعض الجوع.')}
- else if(player.water>0&&player.thirst<88){player.water--;player.thirst=Math.min(100,player.thirst+40);say('شربت الماء.')}
- else say('اقترب من مورد أو من النار للتفاعل.');
- updateHud();
-}
-function attack(){
- if(ended||attackCooldown>0)return;
- attackCooldown=.48;
- let target=null,best=weapon==='spear'?105:58;
- for(const a of animals){if(!a.alive)continue;const dx=a.x-player.x,dy=a.y-player.y,d=Math.hypot(dx,dy);if(d>=best)continue;
-   const angle=Math.atan2(dy,dx),diff=Math.atan2(Math.sin(angle-player.facing),Math.cos(angle-player.facing));
-   if(Math.abs(diff)<1.25){best=d;target=a}
- }
- if(!target){say('وجّه نظرك نحو الحيوان واقترب أكثر.');return}
- const damage=weapon==='spear'?36:7;
- target.hp-=damage;target.alert=true;
- const ang=Math.atan2(target.y-player.y,target.x-player.x);
- target.x+=Math.cos(ang)*18;target.y+=Math.sin(ang)*18;
- if(target.hp<=0){target.alive=false;kills++;player.food+=target.type==='bear'?3:1;player.fiber+=target.type==='bear'?2:1;xp+=30;if(xp>=100){xp-=100;skillPoints++}say(target.type==='bear'?'أسقطت دباً! حصلت على لحم وجلود.':'اصطدت ذئباً! حصلت على لحم وفراء.')}
- else say(weapon==='spear'?'أصبت الحيوان بالرمح!':'ضربة ضعيفة! اصنع رمحاً.');
- updateHud();
-}
-function heal(){
- if(medkits>0&&player.hp<95){medkits--;player.hp=Math.min(100,player.hp+42);say('استخدمت حقيبة إسعاف.');updateHud()}
- else say('لا توجد حقيبة إسعاف أو صحتك ممتلئة.');
-}
-function rest(){if(dist(player,fire)<140&&fire.on){player.energy=Math.min(100,player.energy+15);player.hp=Math.min(100,player.hp+2);say('استرحت قرب النار.')}else say('يجب أن تكون قرب نار مشتعلة.');updateHud()}
-function updateHud(){
- for(const [id,v] of [['health',player.hp],['warmth',player.warm],['hunger',player.hunger],['thirst',player.thirst]])$(id).style.width=Math.max(0,v)+'%';
- $('day').textContent=`اليوم ${Math.min(day,5)} / 5`;
- $('energyText').textContent=`الطاقة ${Math.round(player.energy)}%`;
- $('inventory').innerHTML=`🪵 حطب: ${player.wood}　🪨 حجر: ${player.stone}<br>🍎 طعام: ${player.food}　🌿 ألياف: ${player.fiber}<br>💧 ماء: ${player.water}　⛏️ خام: ${player.ore}<br>🔥 النار: ${fire.on?'مشتعلة':'مطفأة'}<br>🗡️ سلاح: ${weapon==='spear'?'رمح':'لا يوجد'}　🩹 علاج: ${medkits}<br>🐾 صيد: ${kills}　⭐ خبرة: ${xp}/100　نقاط: ${skillPoints}　تقنية: ${tech}`;
-}
-function update(dt){
- if(!playing||ended)return;
- elapsed+=dt;worldTime+=dt;wind=Math.sin(worldTime*.21)*.65+Math.sin(worldTime*.73)*.22;day=Math.floor(elapsed/100)+1;night=elapsed%100>58;
- let mag=Math.hypot(input.x,input.y),vx=0,vy=0;
- if(mag>.08){const forwardX=Math.cos(cameraYaw),forwardZ=Math.sin(cameraYaw),rightX=Math.cos(cameraYaw+Math.PI/2),rightZ=Math.sin(cameraYaw+Math.PI/2);vx=(rightX*input.x-forwardX*input.y)/mag;vy=(rightZ*input.x-forwardZ*input.y)/mag;let speed=player.energy>10?player.speed:120;if(sprinting&&player.energy>8&&!player.crouch)speed*=1.55;if(player.crouch)speed*=.48;player.x+=vx*speed*dt;player.y+=vy*speed*dt;player.energy=Math.max(0,player.energy-(sprinting?5.2:1.6)*dt)}
- else player.energy=Math.min(100,player.energy+(sprinting?0:1.1)*dt);
- player.x=Math.max(20,Math.min(world.w-20,player.x));player.y=Math.max(20,Math.min(world.h-20,player.y));
- player.hunger=Math.max(0,player.hunger-.48*dt);player.thirst=Math.max(0,player.thirst-.7*dt);
- if(fire.on){fire.fuel-=dt;if(fire.fuel<=0){fire.on=false;say('انطفأت النار! أعد إشعالها.')}} 
- let sheltered=buildings.some(b=>b.type==='shelter'&&dist(player,b)<125);
- if(fire.on&&dist(player,fire)<140)player.warm=Math.min(100,player.warm+(22+skills.warmth*5)*dt);
- if(sheltered)player.warm=Math.max(player.warm,Math.min(100,player.warm+4*dt));
- player.warm=Math.max(0,player.warm-(night?1.25:.48)*dt);
- if(skills.health>0)player.hp=Math.min(100,player.hp+skills.health*.12*dt);
- if(player.hunger<=0||player.thirst<=0||player.warm<=0)player.hp-=9*dt;
- if(player.energy<=0)player.hp-=2*dt;
- if(player.hp<=0){player.hp=0;finish(false)}
- if(day>=6)finish(true);
- if(attackCooldown>0)attackCooldown-=dt;
- for(const a of animals){
-   if(!a.alive)continue;
-   a.cooldown=Math.max(0,a.cooldown-dt);
-   const d=dist(player,a),dangerRadius=(a.type==='wolf'?270:205)*(player.crouch?.62:1);
-   if(d<dangerRadius){a.alert=true}
-   if(a.alert&&d<410){
-     const angle=Math.atan2(player.y-a.y,player.x-a.x);
-     const pace=a.speed*(a.type==='wolf'?1.12:1);
-     a.x+=Math.cos(angle)*pace*dt;a.y+=Math.sin(angle)*pace*dt;
-     a.dir=angle;
-   }else{
-     a.dir+=rand(-.7,.7)*dt;
-     a.x+=Math.cos(a.dir)*a.speed*.25*dt;a.y+=Math.sin(a.dir)*a.speed*.25*dt;
-     if(Math.random()<.006)a.alert=false;
-   }
-   a.x=Math.max(30,Math.min(world.w-30,a.x));a.y=Math.max(30,Math.min(world.h-30,a.y));
-   for(const trap of buildings){if(trap.type==='trap'&&dist(a,trap)<22){a.hp-=dt*30;if(a.hp<=0&&a.alive){a.alive=false;kills++;player.food+=1;player.fiber+=1;say('وقع حيوان في الفخ!');updateHud()}}}
-   if(d<30&&a.cooldown<=0){
-     const damage=a.type==='bear'?17:9;
-     player.hp=Math.max(0,player.hp-damage);player.warm=Math.max(0,player.warm-3);
-     a.cooldown=a.type==='bear'?1.5:1.15;
-     say(a.type==='bear'?'الدب يهاجمك! ابتعد أو قاتل.':'الذئب يعضك! دافع عن نفسك.');
-     if(player.hp<=0){finish(false);break}
-   }
- }
- for(const s of snow){s.y+=s.v*dt;s.x+=(wind*24+s.drift)*dt;if(s.y>H+5){s.y=-5;s.x=rand(0,W)}if(s.x<-5)s.x=W+5;if(s.x>W+5)s.x=-5}
- if(fire.on && Math.random()<22*dt){particles.push({x:fire.x+rand(-8,8),y:fire.y-10,vx:rand(-15,15),vy:rand(-55,-22),life:rand(.45,1.1),max:1,size:rand(2,5),type:'ember'})}
- if(Math.random()<5*dt){particles.push({x:player.x+rand(-5,5),y:player.y-18,vx:rand(-8,8),vy:rand(-28,-12),life:.55,max:.55,size:rand(1,2),type:'breath'})}
- for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
- particles=particles.filter(p=>p.life>0);
- const targetX=Math.max(0,Math.min(world.w-W,player.x-W/2)),targetY=Math.max(0,Math.min(world.h-H,player.y-H/2));
- camera.x+=(targetX-camera.x)*Math.min(1,dt*5.5);camera.y+=(targetY-camera.y)*Math.min(1,dt*5.5);
- if(Math.hypot(input.x,input.y)>.08)walkPhase+=dt*10;
- if(msgTime>0)msgTime-=dt;
- updateHud();
-}
-function finish(win){ended=true;playing=false;$('overlay').style.display='flex';$('title').textContent=win?'🏆 نجوت من العاصفة!':'💔 انتهت الرحلة';$('intro').textContent=win?'أحسنت! صمدت خمسة أيام في البرية الثلجية.':'فقدت القدرة على النجاة. حاول مجدداً واجمع الموارد مبكراً.';$('start').textContent='العب من جديد';}
-// Lightweight, self-contained WebGL renderer: real perspective 3D, no external libraries.
-const VSH=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform mat4 vp;varying vec3 col;varying float fog;void main(){vec4 q=vp*vec4(p,1.0);gl_Position=q;float l=.42+.58*max(dot(normalize(n),normalize(vec3(-.35,.85,.3))),0.0);col=c*l;fog=clamp((q.w-22.0)/75.0,0.0,.82);}`;
-const FSH=`precision mediump float;varying vec3 col;varying float fog;uniform vec3 sky;void main(){gl_FragColor=vec4(mix(col,sky,fog),1.0);}`;
-let prog=null,buf=null,loc={},verts=[];
-function init3D(){if(!gl)return;const sh=(type,code)=>{const x=gl.createShader(type);gl.shaderSource(x,code);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VSH));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FSH));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);buf=gl.createBuffer();loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),c:gl.getAttribLocation(prog,'c'),vp:gl.getUniformLocation(prog,'vp'),sky:gl.getUniformLocation(prog,'sky')};gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
-function matMul(a,b){let o=new Float32Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
-function perspective(fov,aspect,near,far){let f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0])}
-function lookAt(eye,center,up){let z=norm([eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]]),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)};
-function tri(a,b,c,color){let nn=norm(cross([b[0]-a[0],b[1]-a[1],b[2]-a[2]],[c[0]-a[0],c[1]-a[1],c[2]-a[2]]));for(const v of [a,b,c])verts.push(...v,...nn,...color)}
-function quad(a,b,c,d,color){tri(a,b,c,color);tri(a,c,d,color)}
-function box3(x,y,z,w,h,d,color){let x0=x-w/2,x1=x+w/2,y0=y,y1=y+h,z0=z-d/2,z1=z+d/2;quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],color);quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],color);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],color);quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],color);quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],color);quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],color)}
-function cone3(x,y,z,r,h,color,segments=7){for(let i=0;i<segments;i++){let a=i*2*Math.PI/segments,b=(i+1)*2*Math.PI/segments,p=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],top=[x,y+h,z];tri(p,q,top,color);tri([x,y,z],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],color.map(v=>v*.75))}}
-function sphere3(x,y,z,r,color,segments=7,rings=5){for(let j=0;j<rings;j++){let p1=-Math.PI/2+j*Math.PI/rings,p2=-Math.PI/2+(j+1)*Math.PI/rings;for(let i=0;i<segments;i++){let a=i*2*Math.PI/segments,b=(i+1)*2*Math.PI/segments;const pt=(p,t)=>[x+r*Math.cos(p)*Math.cos(t),y+r*Math.sin(p),z+r*Math.cos(p)*Math.sin(t)];quad(pt(p1,a),pt(p1,b),pt(p2,b),pt(p2,a),color)}}}
-function cylinder3(x,y,z,r,h,color,seg=7){for(let i=0;i<seg;i++){let a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg;let p=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],u=[q[0],y+h,q[2]],v=[p[0],y+h,p[2]];quad(p,q,u,v,color);tri([x,y+h,z],v,u,color.map(k=>k*1.08))}}
-function wx(v){return (v-world.w/2)*.025}function wz(v){return (v-world.h/2)*.025}
-function render3D(){if(!gl||!prog)return;verts=[];let sky=night?[.025,.055,.105]:[.47,.67,.79];gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- // Snowfield and rolling distant ridges.
- const extent=90;quad([-extent,0,-extent],[extent,0,-extent],[extent,0,extent],[-extent,0,extent],[.78,.86,.89]);
- for(let i=0;i<22;i++){let x=-65+i*6.1;let z=-48-(i%4)*3;cone3(x,.05,z,5+((i*17)%8),2.8+((i*11)%7),[.65,.76,.81],6)}
- // Repeating snow ripples and frozen tracks.
- for(let i=-9;i<=9;i++)for(let j=-8;j<=8;j++){let x=i*5.8,z=j*5.8;if((i+j)%3===0) sphere3(x,.012,z,.22,[.9,.95,.97],5,3)}
- // Trees around the player, with snow-capped layered branches.
- for(const t of trees){let x=wx(t.x),z=wz(t.y),dx=x-(wx(player.x)),dz=z-wz(player.y);if(dx*dx+dz*dz>2300)continue;let h=3.2*t.s; cylinder3(x,0,z,.16*t.s,h*.45,[.28,.22,.18],6);cone3(x,.45,z,1.05*t.s,h*.53,[.12,.25,.27],7);cone3(x,1.35*t.s,z,.82*t.s,h*.48,[.16,.31,.33],7);cone3(x,2.05*t.s,z,.57*t.s,h*.43,[.22,.38,.4],7);cone3(x,2.7*t.s,z,.34*t.s,h*.35,[.87,.93,.94],7)}
- // Ground objects and resources.
- for(const it of items){if(it.taken)continue;let x=wx(it.x),z=wz(it.y);if((x-wx(player.x))**2+(z-wz(player.y))**2>1500)continue;let col=it.type==='wood'?[.43,.28,.18]:it.type==='food'?[.75,.15,.17]:it.type==='water'?[.25,.68,.9]:it.type==='ore'?[.5,.43,.35]:it.type==='fiber'?[.25,.52,.3]:[.48,.54,.57];if(it.type==='wood')box3(x,.12,z,.75,.22,.2,col);else if(it.type==='food')sphere3(x,.25,z,.23,col);else if(it.type==='water')sphere3(x,.2,z,.22,col);else cone3(x,.08,z,.28,.42,col,5)}
- // Fire pit and flickering flame.
- let fx=wx(fire.x),fz=wz(fire.y);for(let i=0;i<7;i++){let a=i*Math.PI*2/7; cylinder3(fx+Math.cos(a)*.38,.04,fz+Math.sin(a)*.38,.13,.16,[.28,.22,.18],6)}if(fire.on){let fl=.8+Math.sin(worldTime*11)*.16;cone3(fx,.15,fz,.48,1.35*fl,[1,.36,.08],7);cone3(fx,.2,fz,.27,.92*fl,[1,.72,.25],7);sphere3(fx,.38,fz,.34,[1,.43,.12],7,4)}
- // Shelters and crafted structures.
- for(const b of buildings){let x=wx(b.x),z=wz(b.y);box3(x,.05,z,2.6,.12,2.2,[.35,.27,.2]);if(b.type==='shelter'){box3(x,.15,z,2.1,1.4,1.7,[.39,.27,.18]);cone3(x,1.25,z,1.8,1.4,[.72,.8,.82],4)}else if(b.type==='trap'){box3(x,.2,z,.9,.22,.9,[.42,.3,.19])}else{box3(x,.15,z,1.5,.7,1.3,[.35,.31,.26])}}
- // Wildlife rendered as low-poly 3D animals.
- for(const a of animals){if(!a.alive)continue;let x=wx(a.x),z=wz(a.y);if((x-wx(player.x))**2+(z-wz(player.y))**2>2100)continue;let bear=a.type==='bear',s=bear?1.35:1,col=bear?[.29,.22,.18]:[.32,.39,.43];sphere3(x,.65*s,z,.62*s,col,8,5);sphere3(x+.42*s,.78*s,z,.38*s,bear?[.32,.25,.2]:[.4,.47,.5],7,5);for(let k of [-1,1]){cylinder3(x+k*.32*s,.05,z+.22*s,.12*s,.48*s,col,6);if(bear)sphere3(x+.55*s,.94*s,z+k*.22*s,.13,[.38,.29,.22],6,4)}sphere3(x+.67*s,.79*s,z,.09,[.86,.72,.5],6,4);if(a.alert){sphere3(x,.0,z,.16,[.7,.08,.08],6,4)}}
- // Third-person survivor: boots, legs, winter jacket, backpack, hood, face and carried spear.
- let px=wx(player.x),pz=wz(player.y),yaw=player.facing;let fxv=Math.cos(yaw),fzv=Math.sin(yaw),rx=Math.cos(yaw+Math.PI/2),rz=Math.sin(yaw+Math.PI/2);let stride=Math.sin(walkPhase)*.17*(Math.hypot(input.x,input.y)>.08?1:0);
- if(cameraMode==='third'){sphere3(px,.05,pz,.48,[.18,.23,.27],8,4);
- box3(px,.25+stride,pz,.28,.55,.32,[.12,.18,.23]);box3(px,.25-stride,pz,.28,.55,.32,[.12,.18,.23]);
- box3(px,.92,pz,.78,.92,.5,player.crouch?[.16,.29,.35]:[.12,.31,.46]);box3(px-rx*.32,1.02,pz-rz*.32,.22,.7,.24,[.08,.2,.28]);
- sphere3(px,1.58,pz,.32,[.75,.55,.43],8,6);sphere3(px,1.72,pz,.37,[.14,.22,.28],8,5);
- box3(px+fxv*.38,1.08,pz+fzv*.38,.18,.55,.18,[.12,.29,.4]);
- // Visible spear in front of the survivor.
- if(weapon==='spear'){cylinder3(px+fxv*.52,.55,pz+fzv*.52,.035,1.9,[.42,.27,.16],5);cone3(px+fxv*.52,2.4,pz+fzv*.52,.11,.34,[.65,.7,.72],5)}}
- // Compose camera in 3D, smooth follow and slight sprint bob.
- let yawCam=cameraYaw,forward=[Math.cos(yawCam),0,Math.sin(yawCam)],eye=cameraMode==='first'?[px-forward[0]*.08,player.crouch?1.15:1.68,pz-forward[2]*.08]:[px-forward[0]*(sprinting?7.4:6.4),player.crouch?2.6:3.45+(sprinting?Math.sin(worldTime*12)*.06:0),pz-forward[2]*(sprinting?7.4:6.4)],target=cameraMode==='first'?[px+forward[0]*12,1.55,pz+forward[2]*12]:[px+forward[0]*2,1.15,pz+forward[2]*2];
- const view=lookAt(eye,target,[0,1,0]),proj=perspective(1.12,worldCanvas.width/worldCanvas.height,.08,180),vp=matMul(proj,view);
- gl.useProgram(prog);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.sky,sky);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);let strideBytes=9*4;gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,strideBytes,0);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,strideBytes,12);gl.enableVertexAttribArray(loc.c);gl.vertexAttribPointer(loc.c,3,gl.FLOAT,false,strideBytes,24);gl.drawArrays(gl.TRIANGLES,0,verts.length/9);
-}
-function draw(){render3D();ctx.clearRect(0,0,W,H);
- // First-person weather particles and cinematic screen treatment.
- for(const s of snow){ctx.globalAlpha=s.a*.7;ctx.strokeStyle='#fff';ctx.lineWidth=s.r;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-wind*5,s.y+s.r*2);ctx.stroke()}ctx.globalAlpha=1;
- if(night){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(4,12,31,.18)');g.addColorStop(1,'rgba(4,12,31,.35)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
- const vig=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.max(W,H)*.78);vig.addColorStop(0,'rgba(3,15,25,0)');vig.addColorStop(1,'rgba(3,15,25,.28)');ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
- if(msgTime>0){ctx.globalAlpha=Math.min(1,msgTime);const mw=Math.min(440,W*.86),mx=W/2-mw/2,my=H-178;ctx.fillStyle='#081e30e8';ctx.beginPath();ctx.roundRect(mx,my,mw,42,13);ctx.fill();ctx.strokeStyle='#bfe7fa55';ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(msg,W/2,my+26);ctx.globalAlpha=1}
-}
-function loop(ts){let dt=Math.min((ts-last)/1000||0,0.05);last=ts;update(dt);draw();requestAnimationFrame(loop)}
-// Touch joystick
-const stick=$('stick'),nub=$('nub');let pointer=null;
-function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}input.x=dx/max;input.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)moveStick(e)});
-function stopStick(e){if(e.pointerId===pointer){pointer=null;input.x=input.y=0;nub.style.transform='translate(0,0)'}}
+<canvas id="view"></canvas>
+<div id="hud"><div class="panel stats">
+<div class="stat">❤️ <div class="bar"><div id="hp" class="fill" style="background:#ef7378"></div></div></div>
+<div class="stat">🔥 <div class="bar"><div id="warm" class="fill" style="background:#ffb65f"></div></div></div>
+<div class="stat">🍖 <div class="bar"><div id="foodbar" class="fill" style="background:#91d58c"></div></div></div>
+<div class="stat">💧 <div class="bar"><div id="waterbar" class="fill" style="background:#69c9f0"></div></div></div>
+<div id="day">اليوم 1</div><div id="clock">نهار</div></div>
+<div class="panel" id="bag">🪵 حطب: 0<br>🪨 حجر: 0<br>🍎 طعام: 0<br>🐺 خطر: قريب</div></div>
+<div id="hint"></div><div id="look"></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="buttons"><button id="collect">جمع</button><button id="sprint">ركض</button><button id="attack">هجوم</button><button id="camp">نار</button></div>
+<div id="toast"></div>
+<div id="start"><div class="dialog"><h1>❄️ النجاة في الثلوج 3D</h1><div class="sub">نسخة تجريبية بمنظور الشخص الثالث. حرّك عصا التحكم، واسحب يمين الشاشة لتدوير الكاميرا. اجمع الموارد وابتعد عن الذئاب.<br><br>هذه نسخة تطوير أولية وليست تحديثاً منشوراً على موقعك بعد.</div><button id="go">ابدأ النجاة</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb7d3e2);scene.fog=new THREE.Fog(0xb7d3e2,32,115);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
+scene.add(new THREE.HemisphereLight(0xeaf8ff,0x536c79,2.0));
+const sun=new THREE.DirectionalLight(0xfff3d8,2.0);sun.position.set(-25,45,20);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const snow=mat(0xe8f2f4),darkSnow=mat(0xc5dce4),pine=mat(0x315e5b),trunk=mat(0x674a37),rockMat=mat(0x7f929a),jacket=mat(0x245d87),pants=mat(0x263b4e),skin=mat(0xc99778),wolfMat=mat(0x667783);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),snow);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+const group=new THREE.Group();scene.add(group);
+function tree(x,z,s=1){const g=new THREE.Group();let t=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.27*s,2.2*s,6),trunk);t.position.y=1.1*s;g.add(t);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.ConeGeometry((1.5-i*.25)*s,2.5*s,7),pine);c.position.y=(2+i*.95)*s;g.add(c);let cap=new THREE.Mesh(new THREE.ConeGeometry((1.32-i*.23)*s,.55*s,7),snow);cap.position.y=(2.85+i*.95)*s;g.add(cap)}g.position.set(x,0,z);group.add(g)}
+for(let i=0;i<100;i++){let x=(Math.random()-.5)*170,z=(Math.random()-.5)*170;if(Math.hypot(x,z)>10)tree(x,z,.7+Math.random()*.7)}
+for(let i=0;i<65;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.75,0),i%3?rockMat:darkSnow);rock.position.set((Math.random()-.5)*150,.3,(Math.random()-.5)*150);rock.scale.y=.55;group.add(rock)}
+// distant mountain ring
+for(let i=0;i<18;i++){let m=new THREE.Mesh(new THREE.ConeGeometry(9+Math.random()*8,18+Math.random()*20,5),darkSnow);let a=i/18*Math.PI*2;m.position.set(Math.cos(a)*92,8,Math.sin(a)*92);scene.add(m)}
+// Player: stylized complete third-person survivor
+const player=new THREE.Group();scene.add(player);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,7),jacket);torso.position.y=1.45;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),skin);head.position.y=2.35;player.add(head);
+const hood=new THREE.Mesh(new THREE.SphereGeometry(.39,10,8),mat(0x263c4b));hood.position.set(0,2.42,-.08);player.add(hood);
+const leg1=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,3,6),pants),leg2=leg1.clone();leg1.position.set(-.23,.48,0);leg2.position.set(.23,.48,0);player.add(leg1,leg2);
+const arm1=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,3,6),jacket),arm2=arm1.clone();arm1.position.set(-.57,1.5,0);arm2.position.set(.57,1.5,0);arm1.rotation.z=-.2;arm2.rotation.z=.2;player.add(arm1,arm2);
+player.position.set(0,0,0);
+const fireMat=new THREE.MeshStandardMaterial({color:0xff8a32,emissive:0xff5b12,emissiveIntensity:2});
+let fire=null,wood=0,stone=0,food=0,hp=100,warm=100,hunger=100,water=100,elapsed=0,playing=false,day=1;
+const resources=[];
+function resource(type,x,z){let mesh;if(type==='wood'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.1,6),trunk);mesh.rotation.z=Math.PI/2;mesh.position.y=.16}else if(type==='food'){mesh=new THREE.Mesh(new THREE.SphereGeometry(.28,8,7),mat(0xc94e4e));mesh.position.y=.28}else{mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.32),rockMat);mesh.position.y=.25}mesh.position.x=x;mesh.position.z=z;scene.add(mesh);resources.push({type,mesh})}
+for(let i=0;i<50;i++){let a=Math.random()*Math.PI*2,r=8+Math.random()*65;resource(i%3===0?'food':i%3===1?'wood':'stone',Math.cos(a)*r,Math.sin(a)*r)}
+const wolves=[];
+function wolf(x,z){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(1.15,.62,.58),wolfMat);body.position.y=.62;g.add(body);let h=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.48),wolfMat);h.position.set(0,.82,.48);g.add(h);for(let s of [-1,1]){let e=new THREE.Mesh(new THREE.ConeGeometry(.13,.32,4),wolfMat);e.position.set(s*.14,1.15,.48);g.add(e)}g.position.set(x,0,z);scene.add(g);wolves.push({g,hp:50,cd:0,alive:true})}
+for(let i=0;i<5;i++){let a=Math.random()*6.28,r=22+Math.random()*42;wolf(Math.cos(a)*r,Math.sin(a)*r)}
+let move={x:0,y:0},yaw=0,camDrag=false,lastX=0,lastY=0,sprinting=false;
+const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);stickMove(e)});
+stick.addEventListener('pointermove',e=>{if(e.buttons)stickMove(e)});
+function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.34,l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}move.x=dx/max;move.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+function stopStick(){move.x=move.y=0;nub.style.transform='translate(0,0)'}
 stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
-const lookZone=$('lookZone');let lookPointer=null,lastLook=null;
-lookZone.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;lookPointer=e.pointerId;lastLook={x:e.clientX,y:e.clientY};lookZone.setPointerCapture(lookPointer)});
-lookZone.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!lastLook)return;const dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;cameraYaw+=dx*.009;player.facing=cameraYaw;lastLook={x:e.clientX,y:e.clientY};});
-function stopLook(e){if(e.pointerId===lookPointer){lookPointer=null;lastLook=null}}
-lookZone.addEventListener('pointerup',stopLook);lookZone.addEventListener('pointercancel',stopLook);
-$('sprintBtn').addEventListener('pointerdown',e=>{e.preventDefault();sprinting=true;$('sprintBtn').classList.add('active')});
-function stopSprint(){sprinting=false;$('sprintBtn').classList.remove('active')}
-$('sprintBtn').addEventListener('pointerup',stopSprint);$('sprintBtn').addEventListener('pointercancel',stopSprint);$('sprintBtn').addEventListener('pointerleave',e=>{if(e.buttons===0)stopSprint()});
-$('crouchBtn').addEventListener('pointerdown',e=>{e.preventDefault();player.crouch=!player.crouch;$('crouchBtn').classList.toggle('active',player.crouch);say(player.crouch?'أنت الآن في وضع التخفّي.':'عدت إلى الوقوف.');});
-
-$('use').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
-
-$('rest').addEventListener('pointerdown',e=>{e.preventDefault();rest()});
-function openPanel(kind){
- const panel=$('panels'),body=$('panelBody');
- $('panelTitle').textContent=kind==='skills'?'⭐ شجرة المهارات':'🛠️ ورشة البناء';
- body.innerHTML='';
- const addCard=(title,desc,action,disabled=false)=>{
-   const b=document.createElement('button');b.className=kind==='skills'?'upgrade':'buildopt';
-   b.innerHTML=`<b>${title}</b><br>${desc}`;b.disabled=disabled;b.addEventListener('click',action);body.appendChild(b);
- };
- if(kind==='skills'){
-   const defs=[['forage','🌲 خبير الجمع','يزيد الخبرة من جمع الموارد.'],['warmth','🔥 مقاومة البرد','تزيد الدفء المكتسب من النار.'],['health','❤️ التعافي','استعادة الصحة تدريجياً.'],['craft','🧰 الحرفة','تقلل تكلفة البناء عند المستوى 3.']];
-   defs.forEach(([key,title,desc])=>addCard(`${title} · المستوى ${skills[key]}/5`,`${desc}<br>نقاطك: ${skillPoints}`,()=>{if(skillPoints>0&&skills[key]<5){skills[key]++;skillPoints--;say('تم تطوير المهارة!');updateHud();openPanel(kind)}},skillPoints<=0||skills[key]>=5));
- }else{
-   const craftCost=n=>Math.max(1,n-(skills.craft>=3?1:0));
-   const recipes=[
-     ['🏕️ كوخ دافئ','8 خشب · 4 حجر · 5 ألياف',()=>{if(player.wood>=craftCost(8)&&player.stone>=craftCost(4)&&player.fiber>=craftCost(5)){player.wood-=craftCost(8);player.stone-=craftCost(4);player.fiber-=craftCost(5);buildings.push({type:'shelter',x:player.x,y:player.y});say('بنيت كوخاً يحميك من البرد.');updateHud();openPanel(kind)}},player.wood<craftCost(8)||player.stone<craftCost(4)||player.fiber<craftCost(5)],
-     ['🪚 طاولة تصنيع','6 خشب · 5 حجر',()=>{if(player.wood>=craftCost(6)&&player.stone>=craftCost(5)){player.wood-=craftCost(6);player.stone-=craftCost(5);buildings.push({type:'bench',x:player.x,y:player.y});say('أنشأت طاولة تصنيع.');updateHud();openPanel(kind)}},player.wood<craftCost(6)||player.stone<craftCost(5)],
-     ['🪵 حاجز خشبي','4 خشب · 2 ألياف',()=>{if(player.wood>=craftCost(4)&&player.fiber>=craftCost(2)){player.wood-=craftCost(4);player.fiber-=craftCost(2);buildings.push({type:'fence',x:player.x,y:player.y});say('وضعت حاجزاً خشبياً.');updateHud();openPanel(kind)}},player.wood<craftCost(4)||player.fiber<craftCost(2)],
-     ['⚙️ ترقية تقنية','5 خشب · 8 حجر · 5 خام (تحتاج طاولة)',()=>{if(buildings.some(b=>b.type==='bench')&&player.wood>=5&&player.stone>=8&&player.ore>=5){player.wood-=5;player.stone-=8;player.ore-=5;tech++;skillPoints++;say('ارتفع مستواك التقني!');updateHud();openPanel(kind)}},!buildings.some(b=>b.type==='bench')||player.wood<5||player.stone<8||player.ore<5],
-     ['🗡️ صناعة رمح','3 خشب · 2 حجر · 2 ألياف',()=>{if(player.wood>=3&&player.stone>=2&&player.fiber>=2){player.wood-=3;player.stone-=2;player.fiber-=2;weapon='spear';say('صنعت رمحاً! اضغط زر الهجوم قرب الحيوانات.');updateHud();openPanel(kind)}},weapon==='spear'||player.wood<3||player.stone<2||player.fiber<2],
-     ['🩹 حقيبة إسعاف','2 ألياف · 1 طعام · 1 ماء',()=>{if(player.fiber>=2&&player.food>=1&&player.water>=1){player.fiber-=2;player.food--;player.water--;medkits++;say('صنعت حقيبة إسعاف.');updateHud();openPanel(kind)}},player.fiber<2||player.food<1||player.water<1],
-     ['🪤 فخ صيد','3 خشب · 3 ألياف · 2 حجر',()=>{if(player.wood>=3&&player.fiber>=3&&player.stone>=2){player.wood-=3;player.fiber-=3;player.stone-=2;buildings.push({type:'trap',x:player.x,y:player.y});say('نصبت فخاً للصيد.');updateHud();openPanel(kind)}},player.wood<3||player.fiber<3||player.stone<2]
-   ];
-   recipes.forEach(([title,desc,fn,disabled])=>addCard(title,desc,fn,disabled));
- }
- panel.style.display='flex';
-}
-$('skillBtn').addEventListener('click',()=>openPanel('skills'));
-$('buildBtn').addEventListener('click',()=>openPanel('build'));
-$('attackBtn').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
-$('closePanel').addEventListener('click',()=>$('panels').style.display='none');
-
-$('start').addEventListener('click',()=>{reset();$('panels').style.display='none';$('overlay').style.display='none';playing=true;last=performance.now()});
-$('cameraBtn').addEventListener('click',()=>{cameraMode=cameraMode==='third'?'first':'third';$('cameraBtn').textContent=cameraMode==='third'?'🎥 منظور ثالث':'👁️ منظور أول';say(cameraMode==='third'?'الكاميرا خلف الشخصية.':'منظور الشخص الأول.');});
-$('sound').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){say('يمكنك تشغيل اللعبة بوضع ملء الشاشة من إعدادات المتصفح.')}});
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='e'||e.key==='E')interact();if(e.key===' ')rest();let k=e.key.toLowerCase();if(k==='w'||e.key==='ArrowUp')input.y=-1;if(k==='s'||e.key==='ArrowDown')input.y=1;if(k==='a'||e.key==='ArrowLeft')input.x=-1;if(k==='d'||e.key==='ArrowRight')input.x=1});
-addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='w'||k==='s'||e.key==='ArrowUp'||e.key==='ArrowDown')input.y=0;if(k==='a'||k==='d'||e.key==='ArrowLeft'||e.key==='ArrowRight')input.x=0});
-if(gl){try{init3D()}catch(e){console.error(e)}}reset();requestAnimationFrame(loop);
-})();
+const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{camDrag=true;lastX=e.clientX;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(camDrag){yaw-=(e.clientX-lastX)*.008;lastX=e.clientX}});look.addEventListener('pointerup',()=>camDrag=false);look.addEventListener('pointercancel',()=>camDrag=false);
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1800)}
+function hud(){for(let [id,v] of [['hp',hp],['warm',warm],['foodbar',hunger],['waterbar',water]])document.getElementById(id).style.width=Math.max(0,v)+'%';document.querySelector('#bag').innerHTML=`🪵 حطب: ${wood}<br>🪨 حجر: ${stone}<br>🍎 طعام: ${food}<br>🐺 ذئاب: ${wolves.filter(w=>w.alive).length}`;document.querySelector('#day').textContent='اليوم '+day;document.querySelector('#clock').textContent=(elapsed%100)>58?'ليل':'نهار'}
+function collect(){let nearest=null,dist=3.4;for(let r of resources){if(!r.mesh.visible)continue;let d=player.position.distanceTo(r.mesh.position);if(d<dist){dist=d;nearest=r}}if(nearest){nearest.mesh.visible=false;if(nearest.type==='wood')wood++;else if(nearest.type==='food')food++;else stone++;toast('تم جمع المورد');hud()}else toast('اقترب من مورد حتى تجمعه')}
+function makeFire(){if(fire){toast('النار مشتعلة بالفعل');return}if(wood<3){toast('تحتاج 3 حطب لإشعال النار');return}wood-=3;fire=new THREE.Group();let base=new THREE.Mesh(new THREE.CylinderGeometry(.65,.75,.18,8),trunk);base.position.y=.12;fire.add(base);let flame=new THREE.Mesh(new THREE.ConeGeometry(.38,1.15,7),fireMat);flame.position.y=.75;fire.add(flame);fire.position.copy(player.position);scene.add(fire);toast('أشعلت نار المخيم');hud()}
+let attackCd=0;
+function attack(){if(attackCd>0)return;attackCd=.55;let target=null,best=3.5;for(let w of wolves){if(!w.alive)continue;let d=player.position.distanceTo(w.g.position);if(d<best){best=d;target=w}}if(!target){toast('لا يوجد ذئب قريب');return}target.hp-=28;target.g.position.add(new THREE.Vector3(0,0,1.2));if(target.hp<=0){target.alive=false;target.g.visible=false;food+=1;toast('هزمت الذئب وجمعت لحماً')}else toast('أصبت الذئب!');hud()}
+document.querySelector('#collect').onclick=collect;document.querySelector('#attack').onclick=attack;document.querySelector('#camp').onclick=makeFire;document.querySelector('#sprint').onpointerdown=()=>sprinting=true;document.querySelector('#sprint').onpointerup=()=>sprinting=false;document.querySelector('#sprint').onpointercancel=()=>sprinting=false;
+document.querySelector('#go').onclick=()=>{document.querySelector('#start').style.display='none';playing=true};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(playing){elapsed+=dt;day=Math.floor(elapsed/100)+1;hunger=Math.max(0,hunger-.035*dt*10);water=Math.max(0,water-.055*dt*10);if(fire&&player.position.distanceTo(fire.position)<7)warm=Math.min(100,warm+10*dt);else warm=Math.max(0,warm-(elapsed%100>58?.65:.22)*dt*10);if(hunger===0||water===0||warm===0)hp=Math.max(0,hp-.9*dt);if(hp<=0){playing=false;toast('انتهت الرحلة — حدّث الصفحة للمحاولة مجدداً')}if(elapsed>0&&Math.floor(elapsed/100)+1!==day)day=Math.floor(elapsed/100)+1;
+let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(dir.length()>1)dir.normalize();let speed=sprinting?8.5:4.5;player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);if(dir.lengthSq()>.01)player.rotation.y=Math.atan2(dir.x,dir.z);
+for(let w of wolves){if(!w.alive)continue;let d=w.g.position.distanceTo(player.position);if(d<19){let v=player.position.clone().sub(w.g.position).setY(0).normalize();w.g.position.addScaledVector(v,2.4*dt);w.g.lookAt(player.position);if(d<1.6&&w.cd<=0){hp=Math.max(0,hp-9);w.cd=1.2;toast('الذئب هاجمك!')}}else{w.g.rotation.y+=Math.sin(elapsed+w.g.position.x)*dt*.15}w.cd=Math.max(0,w.cd-dt)}
+if(fire){fire.children[1].scale.y=1+Math.sin(elapsed*8)*.12}
+let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,5.8,player.position.z+Math.cos(yaw)*8);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.3,player.position.z);
+hud()}
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
 </script>
-
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-  });
-}
-</script>
-
-</body>
-</html>
+</body></html>
